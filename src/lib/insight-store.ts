@@ -97,6 +97,33 @@ export type TextRecord = {
   title?: string;
   standfirst?: string;
   body?: string[];
+  /**
+   * Where a news item came from. A pharmaceutical company restating industry
+   * news without saying whose reporting it is reads badly to a reader and to
+   * a search engine, so the editor asks for it and the page prints it.
+   */
+  sourceName?: string;
+  sourceUrl?: string;
+  updatedAt: number;
+};
+
+/**
+ * One published news item.
+ *
+ * A slot carries an operator-written title when, and only when, something has
+ * been published into it. That is what separates Zafieon's own Insights —
+ * four undated essays that ship with the build and do not change — from the
+ * industry news the dashboard publishes, which is what these are.
+ */
+export type NewsItem = {
+  slot: Slot;
+  slug: string;
+  title: string;
+  standfirst: string;
+  body: string[];
+  image: string;
+  sourceName?: string;
+  sourceUrl?: string;
   updatedAt: number;
 };
 
@@ -120,6 +147,8 @@ export const ACCEPTED = [
 /** Generous, but bounded: this is a standfirst, not a manuscript. */
 export const MAX_TITLE = 140;
 export const MAX_STANDFIRST = 400;
+export const MAX_SOURCE_NAME = 120;
+export const MAX_SOURCE_URL = 500;
 export const MAX_BODY_PARAGRAPH = 2000;
 export const MAX_BODY_PARAGRAPHS = 12;
 
@@ -430,14 +459,20 @@ export async function slotText(): Promise<Partial<Record<Slot, TextRecord>>> {
  * Never touches `m.images`, which is what keeps a description edit from
  * disturbing the artwork.
  */
-export const saveText = (
-  slot: Slot,
-  fields: { title?: string; standfirst?: string; body?: string[] },
-) => serialise(() => saveTextLocked(slot, fields));
+export const saveText = (slot: Slot, fields: TextFields) =>
+  serialise(() => saveTextLocked(slot, fields));
+
+export type TextFields = {
+  title?: string;
+  standfirst?: string;
+  body?: string[];
+  sourceName?: string;
+  sourceUrl?: string;
+};
 
 async function saveTextLocked(
   slot: Slot,
-  fields: { title?: string; standfirst?: string; body?: string[] },
+  fields: TextFields,
 ): Promise<TextRecord> {
   const m = await readManifest(true);
   const current = m.text[`${slot}`] ?? { updatedAt: 0 };
@@ -474,6 +509,31 @@ async function saveTextLocked(
     else delete next.body;
   }
 
+  if (fields.sourceName !== undefined) {
+    const v = clean(fields.sourceName, MAX_SOURCE_NAME, "The source");
+    if (v) next.sourceName = v;
+    else delete next.sourceName;
+  }
+  if (fields.sourceUrl !== undefined) {
+    const v = clean(fields.sourceUrl, MAX_SOURCE_URL, "The source link");
+    if (v) {
+      // A link that is printed on the public site is validated before it is
+      // stored, not when it is rendered: http(s) only, and parseable.
+      let parsed: URL;
+      try {
+        parsed = new URL(v);
+      } catch {
+        throw new Error("The source link is not a valid URL.");
+      }
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        throw new Error("The source link must start with http:// or https://.");
+      }
+      next.sourceUrl = parsed.toString();
+    } else {
+      delete next.sourceUrl;
+    }
+  }
+
   // Nothing overridden any more — drop the record rather than keeping an
   // empty one, so "Restore original" and "cleared every field" agree.
   if (!next.title && !next.standfirst && !next.body) {
@@ -505,22 +565,74 @@ async function resetTextLocked(slot: Slot): Promise<void> {
  * One manifest read for all four, so a page never fans out into eight.
  */
 export async function resolvedInsights(): Promise<Insight[]> {
-  const m = await readManifest();
-  return insights.map((i) => {
-    const img = m.images[`${i.slot}`];
-    const txt = m.text[`${i.slot}`];
-    return {
-      ...i,
-      image: img?.url ?? i.image,
-      // An overridden image has no LQIP: the blur that shipped belongs to a
-      // different picture, and showing it would flash the wrong colours.
-      blurDataURL: img ? undefined : i.blurDataURL,
-      imageAlt: img ? (txt?.title ?? i.title) : i.imageAlt,
-      title: txt?.title ?? i.title,
-      standfirst: txt?.standfirst ?? i.standfirst,
-      body: txt?.body ?? i.body,
-    };
-  });
+  /**
+   * Zafieon's own four essays, exactly as they ship.
+   *
+   * This used to merge the dashboard's overrides in, which meant that
+   * publishing industry news through the dashboard replaced the brand's own
+   * writing at /insights/<essay-slug> — a piece about a Novartis licensing
+   * deal served from "why-we-began-in-womens-health", and four of the site's
+   * indexable pages describing other pharmaceutical companies on a domain
+   * trying to establish its own name.
+   *
+   * What the dashboard publishes is news, and news now has its own section
+   * with its own URLs. Nothing was deleted in the move: the same stored
+   * records render at /news, and these four slugs return to the essays that
+   * were written for them.
+   */
+  return insights;
+}
+
+/** Slug for a news item, from its headline. See the note in `newsItems`. */
+export function newsSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/['’"]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    // Long headlines are cut at a word boundary, not mid-word: the slug is
+    // read by people as well as crawlers, and "…drug-delive" is neither.
+    .replace(/^([\s\S]{0,80})(-|$)[\s\S]*/, "$1")
+    .replace(/-+$/g, "");
+}
+
+/**
+ * Everything published through the dashboard, newest first.
+ *
+ * A slot counts as published when it carries an operator-written title; an
+ * image on its own is not an article. The slug comes from the headline, so a
+ * URL says what the piece is about rather than inheriting an essay's slug —
+ * which is the whole reason this section exists. Renaming a published item
+ * therefore changes its URL; that is the right trade for four items a month
+ * and it is stated in the dashboard.
+ */
+export async function newsItems(fresh = false): Promise<NewsItem[]> {
+  const m = await readManifest(fresh);
+  const out: NewsItem[] = [];
+
+  for (const slot of SLOTS) {
+    const txt = m.text[`${slot}`];
+    if (!txt?.title) continue;
+    const img = m.images[`${slot}`];
+    out.push({
+      slot,
+      slug: newsSlug(txt.title),
+      title: txt.title,
+      standfirst: txt.standfirst ?? "",
+      body: txt.body ?? [],
+      image: img?.url ?? shippedImageFor(slot),
+      sourceName: txt.sourceName,
+      sourceUrl: txt.sourceUrl,
+      updatedAt: txt.updatedAt,
+    });
+  }
+
+  return out.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** One news item by slug, or null. */
+export async function newsItem(slug: string): Promise<NewsItem | null> {
+  return (await newsItems()).find((n) => n.slug === slug) ?? null;
 }
 
 /** One resolved insight by slug, or undefined. */

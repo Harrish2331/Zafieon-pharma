@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { isAuthenticated } from "@/lib/admin-auth";
-import { isSlot, resetText, saveText } from "@/lib/insight-store";
+import { isSlot, resetText, saveText, type TextFields } from "@/lib/insight-store";
 
 /**
  * Edit or reset one Zafieon Insights entry's text.
@@ -27,6 +27,8 @@ export async function POST(req: Request) {
     title?: unknown;
     standfirst?: unknown;
     body?: unknown;
+    sourceName?: unknown;
+    sourceUrl?: unknown;
   };
   try {
     payload = (await req.json()) as typeof payload;
@@ -41,7 +43,7 @@ export async function POST(req: Request) {
 
   // Only fields actually present are touched. An absent field is left alone;
   // an empty string clears that one field back to what shipped.
-  const fields: { title?: string; standfirst?: string; body?: string[] } = {};
+  const fields: TextFields = {};
   if (typeof payload.title === "string") fields.title = payload.title;
   if (typeof payload.standfirst === "string") {
     fields.standfirst = payload.standfirst;
@@ -53,6 +55,13 @@ export async function POST(req: Request) {
     fields.body = payload.body.filter((p): p is string => typeof p === "string");
   }
 
+  if (typeof payload.sourceName === "string") {
+    fields.sourceName = payload.sourceName;
+  }
+  if (typeof payload.sourceUrl === "string") {
+    fields.sourceUrl = payload.sourceUrl;
+  }
+
   if (!Object.keys(fields).length) {
     return Response.json(
       { ok: false, error: "Nothing to save." },
@@ -62,8 +71,12 @@ export async function POST(req: Request) {
 
   try {
     const record = await saveText(slot, fields);
-    revalidatePath("/insights");
-    revalidatePath("/insights/[slug]", "page");
+    /* News is what this endpoint now publishes, so the news surfaces are
+       what it revalidates. The homepage carries the Insights panel, which is
+       static again, but it costs nothing to keep it fresh. */
+    revalidatePath("/news");
+    revalidatePath("/news/[slug]", "page");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/");
     return Response.json({ ok: true, record });
   } catch (e) {
@@ -83,8 +96,9 @@ export async function DELETE(req: Request) {
   }
 
   await resetText(slot);
-  revalidatePath("/insights");
-  revalidatePath("/insights/[slug]", "page");
+  revalidatePath("/news");
+  revalidatePath("/news/[slug]", "page");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/");
   return Response.json({ ok: true });
 }

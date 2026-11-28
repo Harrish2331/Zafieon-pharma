@@ -19,14 +19,12 @@ export const metadata: Metadata = {
 };
 
 /**
- * Zafieon Insights.
+ * Zafieon Insights — Zafieon's own writing, and only that.
  *
- * Revalidated rather than fully static: both the images and the copy are
- * replaceable at runtime from the Admin Dashboard, so the page has to be able
- * to pick up a change. Sixty seconds is the backstop — a save also revalidates
- * this path directly, so in practice it is live immediately.
+ * The dashboard used to overwrite these four pieces, which is how industry
+ * news about other pharmaceutical companies came to be published from essay
+ * slugs. News has its own section now; this page is static again.
  */
-export const revalidate = 60;
 
 export default async function InsightsPage() {
   const insights = await resolvedInsights();

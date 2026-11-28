@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthenticated } from "@/lib/admin-auth";
 import {
@@ -16,7 +17,7 @@ import SignOutButton from "@/components/admin/SignOutButton";
 /**
  * ADMIN DASHBOARD
  *
- * One job: maintain the four Zafieon Insights entries — the image, and the
+ * One job: maintain the four Industry News slots — the image, and the
  * text beside it. Nothing else on the site can be changed from here, and
  * nothing else should be: the rest is content in `src/data` under version
  * control, where a change is reviewable and a mistake is revertable.
@@ -42,15 +43,33 @@ export default async function AdminPage() {
     <div className="shell py-14 lg:py-20">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div>
-          <span className="eyebrow text-magenta-600">Zafieon Insights</span>
+          <span className="eyebrow text-magenta-600">Industry News</span>
           <h1 className="mt-5 text-[length:var(--text-display-2)] leading-[1.02] text-navy">
-            Insights content
+            News content
           </h1>
           <p className="mt-5 max-w-[54ch] text-[0.95rem] leading-[1.75] text-muted">
-            Each slot below is one entry on the public Zafieon Insights
-            section. Replace the image or edit the text and it appears on the
-            website immediately — nothing needs to be rebuilt or redeployed.
-            The two save separately, so changing one leaves the other alone.
+            Four slots. Give one a title and it publishes to{" "}
+            <Link
+              href="/news"
+              className="text-navy underline decoration-line-strong underline-offset-4 hover:decoration-magenta"
+            >
+              Industry News
+            </Link>{" "}
+            immediately — nothing needs rebuilding. Clear the title to take it
+            down. The image and the text save separately, so changing one
+            leaves the other alone.
+          </p>
+          <p className="mt-4 max-w-[54ch] text-[0.85rem] leading-[1.7] text-muted-light">
+            Zafieon Insights — the four essays at{" "}
+            <Link
+              href="/insights"
+              className="underline decoration-line-strong underline-offset-4 hover:decoration-magenta"
+            >
+              /insights
+            </Link>{" "}
+            — is Zafieon&rsquo;s own writing and is not edited here. It used to
+            be: news published in these slots replaced those essays at their
+            own web addresses, which is why news has its own section now.
           </p>
         </div>
         <SignOutButton />
@@ -67,13 +86,16 @@ export default async function AdminPage() {
             >
               <SlotEditor
                 slot={slot}
-                title={stored?.title ?? insight?.title ?? `Insight ${slot}`}
+                title={stored?.title ?? `News slot ${slot} — empty`}
                 currentUrl={images[slot]}
                 replaced={records[slot]?.updatedAt ?? null}
                 bytes={records[slot]?.bytes ?? null}
               />
               <TextEditor
                 slot={slot}
+                /* Placeholders only. They used to be the reset target as
+                   well, when this form overwrote the essays; now clearing a
+                   field simply clears it. */
                 shipped={{
                   title: insight?.title ?? "",
                   standfirst: insight?.standfirst ?? "",
@@ -85,6 +107,8 @@ export default async function AdminPage() {
                         title: stored.title,
                         standfirst: stored.standfirst,
                         body: stored.body,
+                        sourceName: stored.sourceName,
+                        sourceUrl: stored.sourceUrl,
                       }
                     : null
                 }

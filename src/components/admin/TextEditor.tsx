@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-const LIMITS = { title: 140, standfirst: 400 };
+const LIMITS = { title: 140, standfirst: 400, sourceName: 120 };
 
 /**
- * The text side of one Insights slot: title, description, body.
+ * One news slot: headline, summary, body, and who reported it.
+ *
+ * What is published here appears at /news/<headline-slug> as industry news,
+ * not at /insights — those four essays are Zafieon's own writing and are no
+ * longer overwritten by this form.
  *
  * Separate component, separate endpoint, separate save. Nothing here sends an
  * image and nothing in `SlotEditor` sends text, which is what makes the two
@@ -27,13 +31,21 @@ export default function TextEditor({
   /** What the build ships, shown as the placeholder and the reset target. */
   shipped: { title: string; standfirst: string; body: string[] };
   /** What is currently stored, if anything. */
-  override: { title?: string; standfirst?: string; body?: string[] } | null;
+  override: {
+    title?: string;
+    standfirst?: string;
+    body?: string[];
+    sourceName?: string;
+    sourceUrl?: string;
+  } | null;
 }) {
   const router = useRouter();
 
   const [title, setTitle] = useState(override?.title ?? "");
   const [standfirst, setStandfirst] = useState(override?.standfirst ?? "");
   const [body, setBody] = useState((override?.body ?? []).join("\n\n"));
+  const [sourceName, setSourceName] = useState(override?.sourceName ?? "");
+  const [sourceUrl, setSourceUrl] = useState(override?.sourceUrl ?? "");
   const [busy, setBusy] = useState<false | "save" | "reset">(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -48,12 +60,16 @@ export default function TextEditor({
     setTitle(override?.title ?? "");
     setStandfirst(override?.standfirst ?? "");
     setBody((override?.body ?? []).join("\n\n"));
+    setSourceName(override?.sourceName ?? "");
+    setSourceUrl(override?.sourceUrl ?? "");
   }
 
   const dirty =
     title !== (override?.title ?? "") ||
     standfirst !== (override?.standfirst ?? "") ||
-    body !== (override?.body ?? []).join("\n\n");
+    body !== (override?.body ?? []).join("\n\n") ||
+    sourceName !== (override?.sourceName ?? "") ||
+    sourceUrl !== (override?.sourceUrl ?? "");
 
   // Warn before losing an unsaved edit — this is the one place on the site
   // where somebody might type a paragraph and navigate away.
@@ -72,7 +88,14 @@ export default function TextEditor({
       const res = await fetch("/api/admin/insight-text", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slot, title, standfirst, body }),
+        body: JSON.stringify({
+          slot,
+          title,
+          standfirst,
+          body,
+          sourceName,
+          sourceUrl,
+        }),
       });
       const json = (await res.json()) as { ok: boolean; error?: string };
       if (!json.ok) throw new Error(json.error ?? "Save failed.");
@@ -98,6 +121,8 @@ export default function TextEditor({
       setTitle("");
       setStandfirst("");
       setBody("");
+      setSourceName("");
+      setSourceUrl("");
       setDone("Restored the text that ships with the build.");
       router.refresh();
     } catch (e) {
@@ -132,8 +157,10 @@ export default function TextEditor({
       </div>
 
       <p className="mt-3 text-[0.78rem] leading-[1.6] text-muted-light">
-        Leave a field empty to keep the wording that ships with the build. The
-        image above is saved separately — changing one never affects the other.
+        A title publishes this slot to{" "}
+        <span className="text-navy">Industry News</span>; its web address comes
+        from the title, so renaming a published story changes its link. Clear
+        the title to unpublish it. The image above is saved separately.
       </p>
 
       <label className="mt-5 block">
@@ -187,6 +214,49 @@ export default function TextEditor({
           className={`${field} resize-y`}
         />
       </label>
+
+      <div className="mt-6 border-t border-line pt-5">
+        <p className="text-[0.78rem] leading-[1.6] text-muted-light">
+          Where this came from. A summary of someone else&rsquo;s reporting
+          should say whose it is — it is printed on the story and sent to
+          search engines as the citation.
+        </p>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="mt-4 block">
+            <span className="flex items-baseline justify-between">
+              <span className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted-light uppercase">
+                Source
+              </span>
+              {counter(sourceName, LIMITS.sourceName)}
+            </span>
+            <input
+              type="text"
+              value={sourceName}
+              maxLength={LIMITS.sourceName + 20}
+              onChange={(e) => setSourceName(e.target.value)}
+              placeholder="e.g. Reuters"
+              className={field}
+            />
+          </label>
+
+          <label className="mt-4 block">
+            <span className="flex items-baseline justify-between">
+              <span className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted-light uppercase">
+                Source link
+              </span>
+              <span className="text-[0.68rem] text-muted-light">Optional</span>
+            </span>
+            <input
+              type="url"
+              value={sourceUrl}
+              onChange={(e) => setSourceUrl(e.target.value)}
+              placeholder="https://"
+              className={field}
+            />
+          </label>
+        </div>
+      </div>
 
       {error && (
         <p role="alert" className="mt-4 text-[0.82rem] leading-[1.6] text-magenta-600">

@@ -540,3 +540,37 @@ the three social profiles. Deliberately absent, and to stay absent:
 
 **The Google listing's rating** ("5.0, 3 reviews", seen 19 October) is still
 not copied into the site, for the reason recorded above.
+
+---
+
+## 29 November 2026 — industry news moves out of Insights
+
+Four pieces published through the dashboard were industry news about other
+pharmaceutical companies — Novartis, Sun Pharma, Cipla, Gland Pharma — served
+from Zafieon's own essay slugs, so `/insights/why-we-began-in-womens-health`
+returned a summary of a Novartis licensing deal. Four of the site's indexable
+pages were therefore about four other companies, on a domain whose problem was
+that Google did not reliably know which company it belonged to.
+
+News now has its own section at `/news/<headline-slug>`. Nothing was deleted:
+the same stored records render there, and `/insights` returns to the four
+essays written for those slugs. The dashboard publishes news, and says so.
+
+**Attribution is now asked for and printed.** A summary of someone else's
+reporting carries `Reported by <source>. Summarised by Zafieon Pharma.` at the
+top, the source again at the foot, and `citation` / `isBasedOn` in the
+structured data. Where no source has been entered the page still states that
+the summary is Zafieon's own and published for information.
+
+**Every news page carries this line, and it is deliberate:**
+
+> It is not an endorsement, and no connection between Zafieon Pharma and the
+> companies named is implied.
+
+Zafieon has no stated relationship with Novartis, Sun Pharma, Cipla or Gland
+Pharma, and a pharmaceutical company publishing their news unqualified invites
+the inference that it has one.
+
+`NewsArticle` markup states no `datePublished`: the store records when text was
+last saved, which is neither when the piece was written nor when the events
+happened.

@@ -71,6 +71,9 @@ export const footerNav = {
     { label: "About", href: "/about" },
     { label: "Our Focus", href: "/our-focus" },
     { label: "Zafieon Insights", href: "/insights" },
+    /* Industry news is reachable from the footer and from Insights rather
+       than from the primary navigation, which Zafieon fixed at seven items. */
+    { label: "Industry News", href: "/news" },
     { label: "Contact", href: "/contact" },
   ],
   portfolio: [

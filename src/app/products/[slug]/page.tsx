@@ -16,7 +16,6 @@ import {
   productCategoryLabel,
 } from "@/data/products";
 import { focusAreas } from "@/data/focus";
-import { site } from "@/data/site";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbSchema, metaDescription, productSchema } from "@/lib/seo";
 

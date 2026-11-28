@@ -82,22 +82,13 @@ t("Authenticated upload is accepted", upload.status === 200 && upload.body.ok);
 
 // 3 ── The public site serves it.
 await new Promise((r) => setTimeout(r, 1500));
-const publicUrl = await (async () => {
-  const q = await b.newPage();
-  await q.goto(`${BASE}/insights`, { waitUntil: "domcontentloaded" });
-  await new Promise((r) => setTimeout(r, 2000));
-  // The first image on the page is the navbar logo; the Insights artwork is
-  // what sits inside the article links.
-  const src = await q.evaluate(() => {
-    const img = document.querySelector('a[href^="/insights/"] img');
-    return img ? img.getAttribute("src") : null;
-  });
-  await q.close();
-  return src;
-})();
+/* An image on its own publishes nothing. A slot becomes a story when it is
+   given a headline, which is what the next section does — until then the
+   uploaded artwork is in the store and on no public page. */
+const newsBeforeTitle = await (await fetch(`${BASE}/news`)).text();
 t(
-  "Public Insights page points at the uploaded image",
-  !!publicUrl && /insight-image|blob\.vercel-storage/.test(decodeURIComponent(publicUrl ?? "")),
+  "An uploaded image alone does not publish a story",
+  !newsBeforeTitle.includes(upload.body.record?.url ?? "no-url"),
 );
 
 // The stored URL carries a version segment, so it is read back from the
@@ -151,17 +142,24 @@ t("Unknown slot is rejected", badSlot === 400);
 // 5b ── Text edits, and their independence from the image.
 {
   const marker = `Edited description ${Date.now()}`;
-  const titleMarker = "An edited insight title";
+  /* The dashboard publishes Industry News, not Insights: a title here creates
+     /news/<slug-of-title>, and Zafieon's four essays at /insights are no
+     longer touched by it. The marker doubles as the slug under test. */
+  const titleMarker = "An Edited News Headline";
+  const titleSlug = "an-edited-news-headline";
 
-  // Baseline: what the public page shows before any text override.
-  const before = await (async () => {
+  const read = async (path) => {
     const q = await b.newPage();
-    await q.goto(`${BASE}/insights`, { waitUntil: "domcontentloaded" });
+    await q.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
     await new Promise((r) => setTimeout(r, 1800));
     const txt = await q.evaluate(() => document.body.innerText);
     await q.close();
     return txt;
-  })();
+  };
+
+  // Baseline: the news section before anything is published into it.
+  const before = await read("/news");
+  const insightsBefore = await read("/insights");
 
   const saved = await p.evaluate(
     async ([desc, title]) => {
@@ -177,18 +175,16 @@ t("Unknown slot is rejected", badSlot === 400);
   t("Authenticated text save is accepted", saved.status === 200 && saved.body.ok);
 
   await new Promise((r) => setTimeout(r, 1500));
-  const after = await (async () => {
-    const q = await b.newPage();
-    await q.goto(`${BASE}/insights`, { waitUntil: "domcontentloaded" });
-    await new Promise((r) => setTimeout(r, 2000));
-    const txt = await q.evaluate(() => document.body.innerText);
-    await q.close();
-    return txt;
-  })();
-  t("Edited description reaches the public site", after.includes(marker));
-  t("Edited title reaches the public site",
+  const after = await read("/news");
+  const story = await read(`/news/${titleSlug}`);
+  t("A published summary reaches the news listing", after.includes(marker));
+  t("A published headline reaches the news listing",
     after.toLowerCase().includes(titleMarker.toLowerCase()));
-  t("The description actually changed", !before.includes(marker));
+  t("It is served at the slug made from its headline",
+    story.toLowerCase().includes(titleMarker.toLowerCase()));
+  t("The listing actually changed", !before.includes(marker));
+  t("Publishing news leaves Zafieon's own Insights alone",
+    (await read("/insights")) === insightsBefore);
 
   // The image must be untouched by a text save.
   const imageStillThere = await fetch(BASE + storedUrl);
@@ -247,22 +243,20 @@ t("Unknown slot is rejected", badSlot === 400);
   await new Promise((r) => setTimeout(r, 1500));
   const restoredText = await (async () => {
     const q = await b.newPage();
-    await q.goto(`${BASE}/insights`, { waitUntil: "domcontentloaded" });
+    await q.goto(`${BASE}/news`, { waitUntil: "domcontentloaded" });
     await new Promise((r) => setTimeout(r, 2000));
     const txt = await q.evaluate(() => document.body.innerText);
-    const src = await q.evaluate(() => {
-      const img = document.querySelector('a[href^="/insights/"] img');
-      return img ? img.getAttribute("src") : null;
-    });
     await q.close();
-    return { txt, src };
+    return { txt };
   })();
-  t("Restoring text brings back the shipped wording",
+  t("Unpublishing takes the story off the news listing",
     !restoredText.txt.includes(marker) &&
       !restoredText.txt.toLowerCase().includes(titleMarker.toLowerCase()));
-  t("Restoring text leaves the uploaded image in place",
-    !!restoredText.src && /insight-image|blob\.vercel-storage/.test(
-      decodeURIComponent(restoredText.src)));
+  /* The store keeps the artwork: unpublishing a story is not deleting its
+     image, and the next headline in that slot reuses it. Checked at the
+     image's own URL, since there is no public page carrying it now. */
+  t("Unpublishing leaves the uploaded image in the store",
+    (await fetch(BASE + storedUrl)).ok);
 
   const textUnauth = await (await fetch(`${BASE}/api/admin/insight-text`, {
     method: "POST",

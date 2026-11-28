@@ -226,6 +226,48 @@ export function articleSchema(a: {
   };
 }
 
+/**
+ * One industry news summary.
+ *
+ * `NewsArticle` with the original reporting as `citation`, and `isBasedOn`
+ * where a URL was given. The summary is Zafieon's own writing, so Zafieon is
+ * the author — but the facts are someone else's reporting, and the markup says
+ * so rather than presenting the piece as original journalism.
+ *
+ * No `datePublished`: the store keeps an `updatedAt`, which is when the text
+ * was last saved, not when the events happened or when the piece was written.
+ * Passing one as the other would date-stamp every item to its last edit.
+ */
+export function newsArticleSchema(n: {
+  title: string;
+  slug: string;
+  standfirst: string;
+  image: string;
+  sourceName?: string;
+  sourceUrl?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: n.title,
+    description: n.standfirst,
+    url: abs(`/news/${n.slug}`),
+    image: n.image.startsWith("http") ? n.image : abs(n.image),
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": WEBSITE_ID },
+    inLanguage: "en",
+    ...(n.sourceName
+      ? {
+          citation: n.sourceUrl
+            ? { "@type": "CreativeWork", name: n.sourceName, url: n.sourceUrl }
+            : n.sourceName,
+        }
+      : {}),
+    ...(n.sourceUrl ? { isBasedOn: n.sourceUrl } : {}),
+  };
+}
+
 /* A partner Organization node was drafted for /manufacturing/<partner> and
    deliberately left out. Those pages describe other companies, and emitting
    their entities from this domain works against the one thing this file is
