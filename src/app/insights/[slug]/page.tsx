@@ -11,6 +11,8 @@ import { Arrow, SecondaryButton } from "@/components/ui/Button";
 import { insights } from "@/data/insights";
 import { insightsCopy } from "@/data/site";
 import { resolvedInsight, resolvedInsights } from "@/lib/insight-store";
+import JsonLd from "@/components/JsonLd";
+import { articleSchema, breadcrumbSchema, metaDescription } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -28,11 +30,17 @@ export async function generateMetadata({
   if (!insight) return { title: "Not found" };
   return {
     title: insight.title,
-    description: insight.standfirst,
+    description: metaDescription(insight.standfirst),
     alternates: { canonical: `/insights/${insight.slug}` },
   };
 }
 
+/**
+ * `Article` rather than `BlogPosting` with a date: Zafieon's Insights are
+ * undated essays on its own positioning, and a `datePublished` filled from a
+ * build timestamp would tell Google every piece was written the day the site
+ * last deployed.
+ */
 export default async function InsightPage({
   params,
 }: {
@@ -48,6 +56,21 @@ export default async function InsightPage({
 
   return (
     <>
+      <JsonLd
+        data={[
+          articleSchema({
+            title: insight.title,
+            slug: insight.slug,
+            standfirst: insight.standfirst,
+            image,
+          }),
+          breadcrumbSchema([
+            { label: "Home", href: "/" },
+            { label: "Zafieon Insights", href: "/insights" },
+            { label: insight.title, href: `/insights/${insight.slug}` },
+          ]),
+        ]}
+      />
       {/* ── Hero ──────────────────────────────────────────────────── */}
       <section
         data-hero-tone="dark"

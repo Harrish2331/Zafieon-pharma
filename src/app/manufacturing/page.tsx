@@ -11,9 +11,11 @@ import { manufacturing } from "@/data/site";
 import { partners, exportReach } from "@/data/partners";
 
 export const metadata: Metadata = {
-  title: "Manufacturing",
+  title: {
+    absolute: "Manufacturing Partners and Network | Zafieon Pharma",
+  },
   description:
-    "Zafieon Pharma works with carefully selected and qualified pharmaceutical manufacturing partners across India, sharing a commitment to quality, consistency and regulatory compliance.",
+    "Zafieon Pharma works with qualified pharmaceutical manufacturing partners across India, selected for quality, consistency and regulatory compliance.",
   alternates: { canonical: "/manufacturing" },
 };
 

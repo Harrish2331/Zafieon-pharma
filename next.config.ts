@@ -75,6 +75,33 @@ const nextConfig: NextConfig = {
     return [{ source: "/video/r2/:file", destination: "/video/:file" }];
   },
 
+  /**
+   * The deployment's own address serves the whole site.
+   *
+   * zafieon-pharma.vercel.app answered 200 for every route, which makes it a
+   * second complete copy of the site on a second domain. Canonical tags
+   * pointed at zafieonpharma.com throughout, and canonical is a hint — a
+   * crawler is free to index the copy anyway, and a brand already losing its
+   * own name to similarly-spelled companies cannot also be splitting its
+   * signals across two hostnames.
+   *
+   * A 308 from that host settles it: one address, stated the one way a
+   * crawler has to obey. Preview deployments are untouched — they are issued
+   * on per-branch hostnames, and only the production alias is matched here —
+   * and nothing matches when the site is served from its own domain, so this
+   * costs a header comparison and never a redirect in normal traffic.
+   */
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "zafieon-pharma.vercel.app" }],
+        destination: "https://www.zafieonpharma.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     return [
       {

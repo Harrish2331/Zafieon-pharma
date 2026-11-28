@@ -13,7 +13,7 @@ import { partners } from "@/data/partners";
 
 
 export const metadata: Metadata = {
-  title: "Quality",
+  title: { absolute: "Quality and Compliance | Zafieon Pharma" },
   description:
     "Zafieon Pharma is committed to products that meet stringent standards of quality, safety, efficacy and regulatory compliance, through carefully selected manufacturing partners.",
   alternates: { canonical: "/quality" },

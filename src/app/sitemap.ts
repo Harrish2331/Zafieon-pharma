@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
 import { products } from "@/data/products";
 import { partners } from "@/data/partners";
-import { focusAreas } from "@/data/focus";
 import { insights } from "@/data/insights";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -50,18 +49,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const focusAnchors = focusAreas.map((f) => ({
-    url: url(`/our-focus#${f.slug}`),
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
+  /* The therapeutic areas used to be listed here as /our-focus#<area>.
+     A fragment is not a URL a crawler can index separately — same document,
+     same canonical — so they inflated the sitemap with five entries that
+     could never be indexed on their own terms, and a sitemap is supposed to
+     contain canonical, indexable URLs only. The areas are reachable from
+     /our-focus and from the catalogue's area filter, both of which are in
+     the sitemap already. */
 
-  return [
-    ...core,
-    ...productPages,
-    ...partnerPages,
-    ...insightPages,
-    ...focusAnchors,
-  ];
+  return [...core, ...productPages, ...partnerPages, ...insightPages];
 }

@@ -10,7 +10,9 @@ import { focusAreas } from "@/data/focus";
 import { productsByArea } from "@/data/products";
 
 export const metadata: Metadata = {
-  title: "Our Focus",
+  title: {
+    absolute: "Therapeutic Focus | Women's Health | Zafieon Pharma",
+  },
   description:
     "Zafieon Pharma is focused on women's health, with an emphasis on gynaecology, hormonal health, fertility and women's wellness.",
   alternates: { canonical: "/our-focus" },

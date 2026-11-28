@@ -5,7 +5,9 @@ import ProductExplorer from "@/components/ProductExplorer";
 import { products, usedProductCategories } from "@/data/products";
 
 export const metadata: Metadata = {
-  title: "Products",
+  title: {
+    absolute: "Pharmaceutical Products | Women's Health | Zafieon Pharma",
+  },
   description:
     "Zafieon Pharma's gynaecology and women's health portfolio, across nutraceutical, prescription and hormone ranges — each product manufactured by a qualified partner.",
   alternates: { canonical: "/products" },

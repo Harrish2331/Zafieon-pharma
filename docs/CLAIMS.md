@@ -510,3 +510,33 @@ It is **not** wired to WhatsApp. Whether this number is on WhatsApp is not
 something the site can know, and sending visitors to a wa.me link for a number
 that is not on WhatsApp produces a dead end. `whatsapp.number` in `site.ts`
 stays empty until Zafieon confirms it.
+
+---
+
+## 29 November 2026 — brand entity, and one new stated fact
+
+**"More than twelve years of pharmaceutical industry experience"** now appears
+on the homepage and on About, where both previously read "substantial
+pharmaceutical industry experience". The figure was supplied by Zafieon in
+writing on 29 November 2026 as "12+ years of pharmaceutical industry
+experience". It is the company's own claim about its people's experience, not
+a claim about the company's age — ZAFIEON PHARMA is described throughout as a
+new-generation company, and nothing here dates its incorporation.
+
+**Structured data** was added site-wide (`src/lib/seo.ts`). Every field in it
+is either already published on the site or was supplied by Zafieon: name,
+alternate spellings, logo, description, email, telephone, both offices, and
+the three social profiles. Deliberately absent, and to stay absent:
+
+* `hasCredential`, or any certification. Zafieon's partners hold the
+  certifications; Zafieon does not restate them as its own.
+* `offers`, `aggregateRating`, `review` on products. No prices are published
+  and no ratings are collected.
+* `datePublished` on Insights. The pieces are undated in the content model,
+  and a build timestamp would date them all to the last deploy.
+* An Organization node for any manufacturing partner. Those pages describe
+  other companies; emitting their entities from this domain works against
+  establishing which organization this domain is.
+
+**The Google listing's rating** ("5.0, 3 reviews", seen 19 October) is still
+not copied into the site, for the reason recorded above.

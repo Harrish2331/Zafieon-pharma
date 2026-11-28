@@ -9,7 +9,7 @@ import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { about, site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: { absolute: "About Zafieon Pharma | Our Purpose and Approach" },
   description:
     "Zafieon Pharma is a new-generation pharmaceutical company founded to contribute to better healthcare through quality, science, innovation and responsible practices.",
   alternates: { canonical: "/about" },

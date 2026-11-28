@@ -8,7 +8,9 @@ import ContactActions from "@/components/ContactActions";
 import { contact, connect, site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: {
+    absolute: "Contact Zafieon Pharma | Enquiries, Offices and Partnerships",
+  },
   description:
     "Get in touch with Zafieon Pharma about products, distribution, wholesale supply or manufacturing partnership.",
   alternates: { canonical: "/contact" },

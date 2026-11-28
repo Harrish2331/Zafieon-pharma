@@ -10,7 +10,9 @@ import { insightsCopy } from "@/data/site";
 import { resolvedInsights } from "@/lib/insight-store";
 
 export const metadata: Metadata = {
-  title: "Zafieon Insights",
+  title: {
+    absolute: "Zafieon Insights | Pharmaceutical Perspectives",
+  },
   description:
     "Zafieon Pharma's perspective on women's health, manufacturing quality and responsible pharmaceutical practice.",
   alternates: { canonical: "/insights" },

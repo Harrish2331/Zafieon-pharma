@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
+import { metaDescription } from "@/lib/seo";
 import BrandPattern from "@/components/BrandPattern";
 import Reveal, { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import AssociatedBrands from "@/components/AssociatedBrands";
@@ -28,11 +29,26 @@ export async function generateMetadata({
   const partner = getPartner(slug);
   if (!partner) return { title: "Partner not found" };
 
+  /* `shortName` for the title: several partners are registered under names
+     long enough that "<name> — Manufacturing Partner — Zafieon Pharma" ran
+     past 75 characters and was being truncated in the result. */
+  const placed = [partner.region, partner.country].filter(Boolean).join(", ");
+
   return {
-    title: `${partner.name} — Manufacturing Partner`,
-    description:
-      partner.tagline ??
-      `${partner.name} is a qualified manufacturing partner of Zafieon Pharma, operating in ${partner.country}.`,
+    title: {
+      absolute: `${partner.shortName} | Manufacturing Partner | Zafieon Pharma`,
+    },
+    /* A tagline alone was as short as 36 characters, which tells a reader
+       nothing and gives Google nothing to match. The partner's own words stay
+       first, with the relationship and the location after them. */
+    description: metaDescription(
+      [
+        partner.tagline,
+        `${partner.name} is a qualified pharmaceutical manufacturing partner of Zafieon Pharma${placed ? `, based in ${placed}` : ""}.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    ),
     alternates: { canonical: `/manufacturing/${partner.slug}` },
   };
 }

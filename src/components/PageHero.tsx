@@ -4,6 +4,8 @@ import BrandPattern from "@/components/BrandPattern";
 import CssRise from "@/components/motion/CssRise";
 import CssLines from "@/components/motion/CssLines";
 import { Eyebrow } from "@/components/ui/SectionHeader";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbSchema } from "@/lib/seo";
 
 /**
  * The shared page opener.
@@ -69,6 +71,11 @@ export default function PageHero({
       />
 
       <div className="shell relative">
+        {/* The same trail, stated once for the reader and once for a
+            crawler. Emitted here rather than per page so the two cannot
+            disagree. */}
+        {breadcrumb && <JsonLd data={breadcrumbSchema(breadcrumb)} />}
+
         {breadcrumb && (
           <CssRise y={10}>
             <nav aria-label="Breadcrumb" className="mb-8">

@@ -9,9 +9,47 @@ export const site = {
   legalName: "ZAFIEON PHARMA",
   tagline: "Every Dose Matters",
   concept: "Precision in science. Care in every dose.",
+  /**
+   * The canonical origin. www, https, no trailing slash.
+   *
+   * Everything that emits an absolute URL reads it from here — canonical
+   * tags, Open Graph, the sitemap, robots.txt and the structured data — so
+   * the site states one address for itself everywhere. The deployment's own
+   * zafieon-pharma.vercel.app address serves the same build and is redirected
+   * to this one in next.config.ts rather than being left to compete with it.
+   */
   url: "https://www.zafieonpharma.com",
+  /**
+   * Every written form of the name, for `alternateName` in the organization
+   * schema. The point is disambiguation: a search for "Zafieon Pharma" was
+   * resolving to similarly-spelled companies, and an entity that lists its own
+   * spellings is harder to confuse with one that does not.
+   */
+  alternateNames: [
+    "ZAFIEON PHARMA",
+    "Zafieon Pharmaceuticals",
+    "Zafieon",
+  ],
+  /**
+   * The raster of the supplied horizontal lockup, for structured data and for
+   * anything that cannot take an SVG. Generated from the official artwork by
+   * `node tools/brandlogo.mjs` — rasterised, never redrawn.
+   */
+  logo: {
+    src: "/brand/logo-zafieon-pharma.png",
+    width: 1200,
+    height: 257,
+  },
   description:
     "Zafieon Pharma is a new-generation pharmaceutical company focused on women's health, working with qualified manufacturing partners to deliver products built on quality, science and responsible practice.",
+  /**
+   * The homepage title and description Zafieon approved on 29 November 2026.
+   * Held here rather than in the route so the same wording can be reused
+   * wherever the brand has to introduce itself in one line.
+   */
+  seoTitle: "Zafieon Pharma | Trusted Pharmaceutical Solutions",
+  seoDescription:
+    "Discover Zafieon Pharma, a pharmaceutical company delivering quality-driven healthcare solutions through trusted manufacturing partnerships and responsible practices.",
 } as const;
 
 /* ============================================================================
@@ -280,7 +318,7 @@ export const home = {
     headline: ["Building a Healthcare", "Organization for the Future."],
     body: [
       "ZAFIEON PHARMA is a new-generation pharmaceutical company founded with a clear purpose—to contribute to better healthcare through quality, science, innovation and responsible practices.",
-      "Behind the company sits substantial pharmaceutical industry experience — a working understanding of healthcare needs and professional relationships — combined with a fresh vision and an entrepreneurial spirit.",
+      "Behind the company sits more than twelve years of pharmaceutical industry experience — a working understanding of healthcare needs and professional relationships — combined with a fresh vision and an entrepreneurial spirit.",
     ],
   },
   focus: {
@@ -328,7 +366,7 @@ export const about = {
     headline: ["A clear purpose,", "from the first dose."],
     body: [
       "ZAFIEON PHARMA was founded with a clear purpose: to contribute to better healthcare through quality, science, innovation and responsible practices.",
-      "Behind the company sits substantial pharmaceutical industry experience—a working understanding of how the industry works, what healthcare professionals need, and how products move from a manufacturing line to the person who ultimately takes them.",
+      "Behind the company sits more than twelve years of pharmaceutical industry experience—a working understanding of how the industry works, what healthcare professionals need, and how products move from a manufacturing line to the person who ultimately takes them.",
       "That experience is paired with something newer: a fresh vision, an entrepreneurial spirit, and no legacy assumptions about how a pharmaceutical organization has to operate.",
     ],
   },

@@ -17,6 +17,8 @@ import {
 } from "@/data/products";
 import { focusAreas } from "@/data/focus";
 import { site } from "@/data/site";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbSchema, metaDescription, productSchema } from "@/lib/seo";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -33,7 +35,10 @@ export async function generateMetadata({
 
   return {
     title: product.name,
-    description: product.description,
+    /* The page keeps the full description; the meta one is clamped, because a
+       290-character composition sentence reaches a search result cut off
+       mid-word. */
+    description: metaDescription(product.description),
     alternates: { canonical: `/products/${product.slug}` },
     // Prescription pages are intentionally kept out of the index: promoting
     // Schedule H medicines to the general public is restricted.
@@ -325,22 +330,34 @@ export default async function ProductDetailPage({
     </>
   );
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    category: productClassLabel[product.productClass],
-    brand: { "@type": "Brand", name: site.legalName },
-    ...(product.image ? { image: `${site.url}${product.image}` } : {}),
-  };
+  /* Prescription pages are noindex, so they carry no structured data: there
+     is no reason to describe a product to a crawler that has been asked not
+     to index the page it is on, and Schedule H medicines are not advertised
+     to the public. The breadcrumb is emitted either way — it describes the
+     site's shape, not the product. */
+  const schema = [
+    breadcrumbSchema([
+      { label: "Home", href: "/" },
+      { label: "Products", href: "/products" },
+      { label: product.name, href: `/products/${product.slug}` },
+    ]),
+    ...(product.productClass === "prescription"
+      ? []
+      : [
+          productSchema({
+            name: product.name,
+            slug: product.slug,
+            description: product.description,
+            image: product.image,
+            category: productClassLabel[product.productClass],
+            dosageForm: product.dosageForm,
+          }),
+        ]),
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={schema} />
       {product.productClass === "prescription" ? (
         <PrescriptionGate productName={product.name}>{body}</PrescriptionGate>
       ) : (

@@ -10,8 +10,8 @@ import ClosingSection from "@/components/sections/home/ClosingSection";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: `${site.name} — ${site.tagline}`,
-  description: site.description,
+  title: { absolute: site.seoTitle },
+  description: site.seoDescription,
   alternates: { canonical: "/" },
 };
 
