@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const LIMITS = { title: 140, standfirst: 400, sourceName: 120 };
+/* Google shows roughly this much of a title and this much of a description,
+   and cuts the rest. Neither is a limit — a headline is allowed to be long —
+   so this reads as a warning, not a refusal. */
+const SHOWN = { title: 70, standfirst: 155 };
 
 /**
  * One news slot: headline, summary, body, and who reported it.
@@ -132,13 +136,27 @@ export default function TextEditor({
     }
   }
 
-  const counter = (value: string, max: number) => (
+  const counter = (value: string, max: number, shown?: number) => (
     <span
       className={`text-[0.68rem] tabular-nums ${
-        value.length > max ? "text-magenta-600" : "text-muted-light"
+        value.length > max
+          ? "text-magenta-600"
+          : shown && value.length > shown
+            ? "text-navy"
+            : "text-muted-light"
       }`}
+      title={
+        shown && value.length > shown
+          ? `Google shows about ${shown} characters and cuts the rest.`
+          : undefined
+      }
     >
       {value.length}/{max}
+      {shown && value.length > shown && value.length <= max ? (
+        <span className="ml-2 tracking-[0.1em] uppercase">
+          over {shown} shown
+        </span>
+      ) : null}
     </span>
   );
 
@@ -168,7 +186,7 @@ export default function TextEditor({
           <span className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted-light uppercase">
             Title
           </span>
-          {counter(title, LIMITS.title)}
+          {counter(title, LIMITS.title, SHOWN.title)}
         </span>
         <input
           type="text"
@@ -185,7 +203,7 @@ export default function TextEditor({
           <span className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted-light uppercase">
             Description
           </span>
-          {counter(standfirst, LIMITS.standfirst)}
+          {counter(standfirst, LIMITS.standfirst, SHOWN.standfirst)}
         </span>
         <textarea
           value={standfirst}

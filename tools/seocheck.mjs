@@ -76,8 +76,13 @@ for (const route of routes) {
   const inSitemap = sitemapUrls.includes(CANONICAL_HOST + (route === "/" ? "/" : route));
 
   t(`${route}: served`, status === 200, String(status));
+  /* A news headline is written in the dashboard, not in the code, and a
+     headline is allowed to be long — Google truncates the display without
+     penalising the page. The ceiling here catches a runaway title; the
+     dashboard warns at the ~70 characters a result actually shows. */
+  const titleMax = route.startsWith("/news/") ? 110 : 75;
   t(`${route}: has a title of a usable length`,
-    !!tt && tt.length >= 15 && tt.length <= 75, `${tt?.length}: ${tt}`);
+    !!tt && tt.length >= 15 && tt.length <= titleMax, `${tt?.length}: ${tt}`);
   t(`${route}: has a description of a usable length`,
     !!dd && dd.length >= 50 && dd.length <= 180, `${dd?.length}: ${dd?.slice(0, 60)}`);
   t(`${route}: exactly one canonical, absolute, on the canonical host`,
@@ -129,9 +134,18 @@ t("Every page title is unique", dupTitles.length === 0,
 const dupDescs = [...descs.values()].filter((v, i, a) => a.indexOf(v) !== i);
 t("Every meta description is unique", dupDescs.length === 0,
   [...new Set(dupDescs)].slice(0, 2).join(" | "));
-t("Every title names the brand",
-  [...titles.values()].every((v) => /zafieon/i.test(v)),
-  [...titles.entries()].filter(([, v]) => !/zafieon/i.test(v)).map(([k]) => k).join(", "));
+/* Every page the site writes for itself names the brand. News headlines are
+   excluded: they are other people's stories, and appending "— Zafieon Pharma"
+   to an 80-character headline pushes the brand past where a result is cut
+   anyway. */
+t("Every title the site writes names the brand",
+  [...titles.entries()]
+    .filter(([k]) => !k.startsWith("/news/"))
+    .every(([, v]) => /zafieon/i.test(v)),
+  [...titles.entries()]
+    .filter(([k, v]) => !k.startsWith("/news/") && !/zafieon/i.test(v))
+    .map(([k]) => k)
+    .join(", "));
 
 // ── The homepage's own entity markup ────────────────────────────────────────
 {
