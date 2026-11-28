@@ -226,12 +226,11 @@ export const connect = {
       body: "For suppliers, procurement, manufacturing requirements, and purchase-related enquiries.",
       email: "purchase@zafieonpharma.com",
     },
-    {
-      id: "corporate",
-      label: "Corporate Enquiries",
-      body: "For corporate communication, strategic partnerships, and management-related matters.",
-      email: "jahirhussain.s@zafieonpharma.com",
-    },
+    /* Corporate Enquiries was removed on 29 November 2026 at Zafieon's
+       instruction, heading and all: the section existed to publish one named
+       mailbox, so with that address withdrawn there was nothing left for it
+       to carry. Corporate matters are not left unaddressed — General
+       Enquiries above takes them. Administration stays as published. */
     {
       id: "administration",
       label: "Administration",

@@ -453,15 +453,21 @@ const t = (name, cond) => (cond ? ok : bad).push(name);
     /Chennai . 600021/i.test(c.txt));
   t("Email appears in at least two places",
     c.mailtos.filter(h => h === "mailto:info@zafieonpharma.com").length >= 2);
-  // Every mailto on the page is one of the five addresses Zafieon published,
-  // spelled exactly — no typos, no stray spaces.
+  // Every mailto on the page is one of the four addresses Zafieon publishes,
+  // spelled exactly — no typos, no stray spaces. The withdrawn corporate
+  // address is asserted absent below rather than simply left off this list,
+  // so a revert that puts it back fails here instead of passing quietly.
   const PUBLISHED = [
     "info@zafieonpharma.com", "sales@zafieonpharma.com", "purchase@zafieonpharma.com",
-    "jahirhussain.s@zafieonpharma.com", "afiathabusun.n@zafieonpharma.com",
+    "afiathabusun.n@zafieonpharma.com",
   ].map(m => "mailto:" + m);
   t("Email address has no typos or stray spaces",
     c.mailtos.every(h => PUBLISHED.includes(h)) && PUBLISHED.every(m => c.mailtos.includes(m)));
   t("Email is shown as text too", /info@zafieonpharma\.com/.test(c.txt));
+  t("The withdrawn corporate address appears nowhere on the page",
+    !/jahirhussain/i.test(c.txt) && !c.mailtos.some(h => /jahirhussain/i.test(h)));
+  t("Corporate Enquiries is no longer offered as a department",
+    !/corporate enquiries/i.test(c.txt));
   await p.close();
 }
 
